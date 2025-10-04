@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login/Signup</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card p-4">
+        <h3 class="text-center mb-3" id="form-title">Login</h3>
+        
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="mb-3">
+            <label for="login-email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="login-email" required>
+          </div>
+          <div class="mb-3">
+            <label for="login-password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="login-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+          <p class="mt-3 text-center">Don't have an account? <a href="#" id="toggle-link">SignUp</a></p>
+        </form>
+
+        
+        <!-- Signup Form -->
+        <form id="signup-form" class="d-none">
+          <div class="mb-3">
+            <label for="signup-name" class="form-label">Name</label>
+            <input type="text" class="form-control" id="signup-name" required>
+          </div>
+          <div class="mb-3">
+            <label for="signup-email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="signup-email" required>
+          </div>
+          <div class="mb-3">
+            <label for="signup-password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="signup-password" required>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Signup</button>
+          <p class="mt-3 text-center">Already have an account? <a href="#" id="toggle-link-login">Login</a></p>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const baseUrl = "https://crud-api-5f45.onrender.com";
+
+const loginForm = document.getElementById('login-form');
+const signupForm = document.getElementById('signup-form');
+
+// Toggle Login ↔ Signup
+document.getElementById('toggle-link').addEventListener('click', (e)=>{
+  e.preventDefault();
+  loginForm.classList.add('d-none');
+  signupForm.classList.remove('d-none');
+  document.getElementById('form-title').textContent = "SignUp"; // <-- add this
+});
+
+document.getElementById('toggle-link-login').addEventListener('click', (e)=>{
+  e.preventDefault();
+  signupForm.classList.add('d-none');
+  loginForm.classList.remove('d-none');
+  document.getElementById('form-title').textContent = "Login"; // <-- add this
+});
+
+// Email validation regex
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// Password validation (min 6 chars, 1 number, 1 uppercase)
+function isValidPassword(password){
+  return /^(?=.*[A-Z])(?=.*\d).{6,}$/.test(password);
+}
+
+// --- Login ---
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value.trim();
+
+  // Validation
+  if(!email || !password){
+    alert("All fields are required");
+    return;
+  }
+  if(!isValidEmail(email)){
+    alert("Enter a valid email address");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/login`, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if(res.ok){
+      localStorage.setItem('token', data.token);
+      window.location.href = "dashboard.html";
+    } else {
+      alert(data.message || "Login failed");
+    }
+  } catch(err){
+    alert("Error connecting to server");
+    console.error(err);
+  }
+});
+
+// --- Signup ---
+signupForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value.trim();
+
+  // Validation
+  if(!name || !email || !password){
+    alert("All fields are required");
+    return;
+  }
+  if(name.length < 3){
+    alert("Name should be at least 3 characters");
+    return;
+  }
+  if(!isValidEmail(email)){
+    alert("Enter a valid email address");
+    return;
+  }
+  if(!isValidPassword(password)){
+    alert("Password must be at least 6 characters, include 1 uppercase letter and 1 number");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/signup`, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({name, email, password})
+    });
+    const data = await res.json();
+    if(res.ok){
+      alert("Signup successful! Please login.");
+      signupForm.classList.add('d-none');
+      loginForm.classList.remove('d-none');
+    } else {
+      alert(data.message || "Signup failed");
+    }
+  } catch(err){
+    alert("Error connecting to server");
+    console.error(err);
+  }
+});
+</script>
+
+
+</body>
+</html>
